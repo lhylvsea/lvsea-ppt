@@ -19,7 +19,7 @@ The package routes to existing provider Skills when available. It does not vendo
 
 ## Verification boundary
 
-- Static package checks: route fixtures `PASS: 24/24`; unit tests `PASS: 25`; Agent Skills quick validator `PASS`. See generated Skill IR and context budget reports.
+- Static package checks: route fixtures `PASS: 24/24`; unit tests `PASS: 27`; Agent Skills quick validator `PASS`. See generated Skill IR and context budget reports.
 - Trigger regression: `PASS: 23/23` across positive, negative, near-neighbor and adversarial cases.
 - Route regression: deterministic local fixture.
 - Offline integration against codex-ppt at `781c3cc`: located 12 styles, exercised task preparation, status, one-page assembly with a local test fixture, picture and Chinese notes readback, and rejection of mismatched notes and pending work.

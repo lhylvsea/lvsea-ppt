@@ -417,6 +417,16 @@ def _diagram_clarification(
     }
 
 
+def _needs_native_objects(intent: str) -> bool:
+    # Limit negation to the named objects, not the rest of a compound request.
+    objects = r"(?:文字|文本|图表|图形|表格|形状|对象|元素|标题|正文)"
+    waiver = rf"(?:不需要|无需|不用|不要求|不必|不)\s*(?:{objects}(?:[、和与及]{objects})*)?"
+    edit = r"\s*(?:原生|单独|独立|分别|都)*(?:可以|可|能)?(?:编辑|修改|改)"
+    positive = re.sub(rf"(?:{waiver}|备注|讲稿){edit}|可编辑的?(?:备注|讲稿)", "", intent)
+    return _has(positive, "可编辑", "真文本", "原生对象", "单独编辑", "能编辑", "可以编辑",
+                "能改", "能修改", "可修改", "原生文字", "原生图表", "native")
+
+
 def _image_conflict(request: str, template: bool) -> dict[str, Any]:
     native = "native-template-fill" if template else "native-create"
     return {
@@ -490,9 +500,7 @@ def choose_route(request: str, extra_roots: list[str] | None = None) -> dict[str
     has_evidence = _has(text, "scr", "证据链", "战略", "经营分析", "生产运营", "安全生产", "制造", "数据密集", "咨询风")
     no_image = bool(re.search(r"(?:不要|不用|不接受|不做|拒绝)\s*(?:整页(?:生图|图片)|图片[版型])", intent))
     raster = not no_image and _has(intent, "图片版", "图片型", "整页生图", "整页图片", "生图幻灯片", "图片ppt")
-    edit_intent = re.sub(r"(?:不需要|无需|不用|不要求|不必|不|备注|讲稿)\s*(?:原生)?(?:可以|可|能)?编辑|可编辑的?(?:备注|讲稿)", "", intent)
-    needs_native = _has(edit_intent, "可编辑", "真文本", "原生对象", "单独编辑", "能编辑", "可以编辑",
-                        "能改", "能修改", "可修改", "原生文字", "原生图表", "native")
+    needs_native = _needs_native_objects(intent)
     reconstruct = _has(intent, "再重建", "可编辑重建", "再转可编辑", "再转成可编辑")
     image_input = has_image and (has_editable or needs_native) and not reconstruct and (
         bool(re.search(r"(?:图片|截图|海报|image|png|jpg).*(?:转|还原|逆向)", intent))
@@ -524,7 +532,8 @@ def choose_route(request: str, extra_roots: list[str] | None = None) -> dict[str
     ))
     codex_auto = raster and not (excluded or explicit or template_apply or image_input or selected_choice
                                 or selected_style or _has(intent, "手绘", "baoyu"))
-    if (named and (no_image or enhance_notes)) or ((named or raster) and template_apply and not enhance_notes) or (
+    conflicting_template = template_apply and not enhance_notes and (named or (raster and not image_input))
+    if (named and (no_image or enhance_notes)) or conflicting_template or (
         (named or codex_auto or codex_hybrid) and needs_native and not reconstruct
     ):
         return _image_conflict(original, template_apply)

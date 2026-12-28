@@ -10,11 +10,11 @@
   },
   "resource_bytes": {
     "references": 27732,
-    "scripts": 55229,
+    "scripts": 55690,
     "evals": 4253,
-    "reports": 28493
+    "reports": 28706
   },
-  "total_measured_bytes": 129389,
+  "total_measured_bytes": 130063,
   "files": [
     {
       "path": "references/image-workflow.md",
@@ -53,7 +53,7 @@
     },
     {
       "path": "scripts/route_request.py",
-      "bytes": 43906,
+      "bytes": 44367,
       "on_demand": false
     },
     {
@@ -68,7 +68,7 @@
     },
     {
       "path": "reports/context-budget.json",
-      "bytes": 2248,
+      "bytes": 2461,
       "on_demand": true
     },
     {

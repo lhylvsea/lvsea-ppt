@@ -87,6 +87,19 @@ class ImageWorkflowTests(unittest.TestCase):
             self.assertEqual(result["primary_provider"], "ppt-master")
             self.assertNotIn("image_workflow", result)
 
+    def test_existing_image_presentation_is_input_not_a_template(self):
+        for prompt in ("把现有PPTX（图片版）转成可编辑PPTX", "将旧PPT图片型还原为可编辑PPTX"):
+            result = choose_route(prompt)
+            self.assertEqual(result["route"], "image-to-editable")
+            self.assertNotIn("codex-ppt", result["primary_candidates"])
+
+    def test_editability_waiver_is_scoped_to_its_objects(self):
+        for clause in ("不需要文字可编辑", "无需图表可编辑", "不要求文字和图表都可编辑"):
+            prompt = "用codex-ppt做图片版，" + clause
+            self.assertEqual(choose_route(prompt)["primary_provider"], "codex-ppt")
+            conflict = choose_route(prompt + "，但表格必须可编辑")
+            self.assertEqual(conflict["clarification"]["kind"], "image-editability")
+
     def test_style_override_and_notes(self):
         for base in (self.provider, self.root):
             (base / "references").mkdir()
