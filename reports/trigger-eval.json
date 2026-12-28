@@ -8,16 +8,16 @@
   ],
   "missing_description_concepts": [],
   "summary": {
-    "total": 19,
-    "passed": 19,
+    "total": 23,
+    "passed": 23,
     "false_positive": 0,
     "false_negative": 0,
     "pass_rate": 1.0
   },
   "bucket_summary": {
     "should_trigger": {
-      "total": 10,
-      "passed": 10
+      "total": 14,
+      "passed": 14
     },
     "should_not_trigger": {
       "total": 4,
@@ -35,6 +35,62 @@
   "failures": [],
   "results": {
     "should_trigger": [
+      {
+        "prompt": "用 codex-ppt 把产品介绍做成图片版 PPTX，附逐页讲稿",
+        "family": "image_first",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 1.0,
+        "matched_concepts": [
+          "authoring_action",
+          "skill",
+          "source_material"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "把公众号文章转成图片版 PPTX",
+        "family": "image_first",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 1.0,
+        "matched_concepts": [
+          "authoring_action",
+          "skill",
+          "source_material"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "先做 HTML，再用 codex-ppt 做图片终版",
+        "family": "hybrid_html_visual",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 1.0,
+        "matched_concepts": [
+          "authoring_action",
+          "skill",
+          "source_material"
+        ],
+        "negative_pattern": null
+      },
+      {
+        "prompt": "把产品介绍做成可编辑 PPTX，附演讲稿",
+        "family": "native_create",
+        "expected_trigger": true,
+        "predicted_trigger": true,
+        "passed": true,
+        "score": 1.0,
+        "matched_concepts": [
+          "authoring_action",
+          "skill",
+          "source_material"
+        ],
+        "negative_pattern": null
+      },
       {
         "prompt": "把这份产品介绍做成高密度、可编辑的PPTX",
         "family": "native_create",

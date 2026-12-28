@@ -51,10 +51,18 @@ C:\Users\<用户名>\.codex\skills\lvsea-ppt
 | 明确要求 Bento/信息卡片一页 | `bento-onepage` | `bentohttp-ppt` / `qiaomu-bento-ppt` | 1280x720、密度、来源图片 |
 | 图片/截图转可编辑 | `image-to-editable` | `GordenImage2PPTX` / `bggg-creator-image2ppt` | 文字真编辑、组件层、manifest |
 | HTML/SVG 转 PPTX | `structured-import` | `ppt-master` SVG-first | 原生对象优先、局部 SVG 降级 |
-| 图片型视觉终版 | `image-first-visual` | `baoyu-slide-deck` / `ppt-image-first` / `ian-handdrawn-ppt` | 逐页 PNG、提示词、图片型 PPTX |
+| 图片型视觉终版 | `image-first-visual` | `codex-ppt` / `baoyu-slide-deck` / `ppt-image-first` / `ian-handdrawn-ppt` | 逐页 PNG、提示词、图片型 PPTX 与备注 |
 | HTML -> 视觉终版 | `hybrid-html-to-visual` | `open-slide` + `baoyu-slide-deck` | 双源交付、再决定是否重建可编辑版 |
 
 完整路由规则见 [`references/route-playbook.md`](references/route-playbook.md)，执行器能力与许可证见 [`references/provider-matrix.md`](references/provider-matrix.md)。
+
+## 整页图片和逐页讲稿
+
+`用 $lvsea-ppt 把培训提纲做成图片版 PPTX，先给样页，再附逐页讲稿。`
+
+可选执行器 [codex-ppt](https://github.com/ningzimu/codex-ppt-skill) 需独立安装。明确做图片版时优先尝试，点名但缺失时报告阻塞；不指定时仍可使用其他图片执行器。手绘专用路线保留。默认 PPT 仍走原生路线，讲稿可写入备注，不能把图片文字当成可编辑文本。
+
+见[图片版操作指南](references/image-workflow.md)：列出内置及个人风格、确认样页和生图方式、检查逐页任务与图片、回读 PowerPoint 备注。路由和组装前检查只需 Python 3.10+；读取成品使用 `python-pptx`。不随包发布个人风格或生图凭据。
 
 ## URL 来源不会自动变成 Bento
 

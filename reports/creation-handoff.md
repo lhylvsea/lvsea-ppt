@@ -2,7 +2,7 @@
 
 ## Result
 
-- Skill: `lvsea-ppt` `0.1.2`
+- Skill: `lvsea-ppt` `0.2.0`
 - Owner: `海洋哥 / lhylvsea`
 - Job: 统一派发 PPT、HTML、图片、SVG、Bento、动画和模板工作流，并以事实、编辑性、渲染和视觉质量门交付。
 - Package root: repository root
@@ -19,12 +19,12 @@ The package routes to existing provider Skills when available. It does not vendo
 
 ## Verification boundary
 
-- Static package checks: route fixtures `PASS: 17/17`; diagram clarification cases `PASS: 3/3`; unit tests `PASS: 11`; Agent Skills quick validator `PASS`; Skill IR generated; context budget `PASS` with root `13,993` bytes.
-- Trigger regression: `PASS: 19/19` across positive, negative, near-neighbor and adversarial cases.
+- Static package checks: route fixtures `PASS: 24/24`; unit tests `PASS: 25`; Agent Skills quick validator `PASS`. See generated Skill IR and context budget reports.
+- Trigger regression: `PASS: 23/23` across positive, negative, near-neighbor and adversarial cases.
 - Route regression: deterministic local fixture.
-- Provider-backed PPTX/HTML/image run: not part of package creation; mark `missing evidence` unless separately executed.
-- Local install acceptance: `Test-SkillInstall.ps1` `PASS` for `lvsea-ppt`, including discoverability, Chinese discovery terms, trigger guidance, examples, usage guidance, boundary notes and route validation.
-- Public discovery and clean install: release follow-up gate; record separately from local package checks.
+- Offline integration against codex-ppt at `781c3cc`: located 12 styles, exercised task preparation, status, one-page assembly with a local test fixture, picture and Chinese notes readback, and rejection of mismatched notes and pending work.
+- No live generation, worker dispatch, user approval, or visual quality claims are implied by synthetic records or offline assembly.
+- Local install acceptance, remote discovery and clean installation are separate release checks.
 
 ## Tooling honesty
 

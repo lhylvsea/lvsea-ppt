@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0 - 2026-12-28
+
+- Route explicitly image-backed decks and HTML-to-image handoffs to an optional, separately installed codex-ppt. Keep editable, template, diagram, hand-drawn and Bento routes distinct.
+- Clarify incompatible native editing requests. Do not silently replace a named but unavailable codex-ppt or infer native editing from an image deck's PPTX extension.
+- Keep existing slides when adding presenter notes instead of generating a fresh image deck.
+- Discover built-in and private styles, lock the approved sample and backend, verify per-slide state and files before assembly, then read back the picture deck and speaker notes. Notes can also be checked on native decks.
+- Include regression tests for missing providers, conflicts, sample integrity, blocked pages, stale images, style precedence and Chinese notes.
+
 ## 0.1.3 - 2026-10-02
 
 - Changed URL/article routing so a web link is treated as source material, not an implicit Bento style.
