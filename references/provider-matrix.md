@@ -16,6 +16,7 @@
 | [qiaomu-ppt](https://github.com/joeseesun/qiaomu-ppt) | `b9b3c17` | 多源资料摄取、source cards、content contract、视觉资产清单、SVG-first、PPTX 回读和多格式 bundle | `native-create`, `structured-import` | AGPL-3.0；吸收方法，不镜像源码 |
 | [qiaomu-bento-ppt](https://github.com/joeseesun/qiaomu-bento-ppt) | `55c63c8` | 自包含、可编辑、离线 Bento HTML 和语义布局 | `bento-onepage` | 不把一页 HTML 宣称为 native PPTX；MIT |
 | [gaiduo-ppt](https://github.com/gaiduo/gaiduo-ppt) | `1df3703` | 内容 -> 视觉方向 -> 高清视觉稿 -> HTML 混合还原，逐阶段闸门 | `html-first-iterate`, `hybrid-html-to-visual` | 本次仓库未发现 LICENSE 文件，使用前需另行确认权利 |
+| [codex-ppt](https://github.com/ningzimu/codex-ppt-skill/tree/781c3cc1a29fe91bda3392b684d104a13342dace/skills/codex-ppt) | `781c3cc` | 样页、私有风格、逐页任务、整页图片、讲稿备注 | `image-first-visual` / HTML 终版协作 | MIT；另装，不含模型授权；无原生页面对象；遵守宿主派发与素材授权限制 |
 | [baoyu-slide-deck](https://github.com/JimLiu/baoyu-skills/tree/main/skills/baoyu-slide-deck) | `6b7a2e4` | outline -> prompt 文件 -> 批量生图 -> PNG/PDF/PPTX 合并、备份与可复现提示词 | `image-first-visual` | 图片型 PPTX 默认不是原生可编辑；MIT 仓库许可证仍不覆盖第三方模型/素材权利 |
 | [ppt-image-first](https://github.com/NyxTides/ppt-image-first) | `87a300a` | 需求/风格/生成前确认、首页/目录/正文预览、image-first 和 review surface | `image-first-visual` | 目标是视觉稿与图片页面；Apache-2.0 |
 | [ian-handdrawn-ppt](https://github.com/helloianneo/ian-handdrawn-ppt) | `b2cc5f3` | 中文手绘技术叙事、语义页面原型、风格 token 和逐页 PNG | `image-first-visual` | 明确是 raster page images，不是可编辑 PPTX；MIT |

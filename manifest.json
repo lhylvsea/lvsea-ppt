@@ -1,9 +1,9 @@
 {
   "name": "lvsea-ppt",
-  "version": "0.1.3",
+  "version": "0.2.0",
   "owner": "海洋哥 / lhylvsea",
-  "updated_at": "2026-10-02",
-  "review_due": "2026-12-30",
+  "updated_at": "2026-12-28",
+  "review_due": "2027-03-28",
   "status": "active",
   "maturity_tier": "governed",
   "lifecycle_stage": "library",

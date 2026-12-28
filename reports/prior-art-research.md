@@ -4,6 +4,8 @@
 
 ## Inputs reviewed
 
+- 2026-12-28 addition: [ningzimu/codex-ppt-skill](https://github.com/ningzimu/codex-ppt-skill/tree/781c3cc1a29fe91bda3392b684d104a13342dace), MIT. Reviewed provider instructions, job and result schemas, style storage and assembly. Image model output quality is outside this review.
+
 已读取或核对：
 
 - `dashi-ppt-skill` / `dashiai-ppt-skill`

@@ -23,6 +23,7 @@ PROVIDERS: dict[str, dict[str, Any]] = {
     "bentohttp-ppt": {"skills": ["bentohttp-ppt"], "role": "article to dense Bento HTML"},
     "qiaomu-bento-ppt": {"skills": ["qiaomu-bento-ppt"], "role": "offline editable Bento HTML"},
     "qiaomu-ppt": {"skills": ["qiaomu-ppt"], "role": "source-aware editable PPTX"},
+    "codex-ppt": {"skills": ["codex-ppt"], "role": "sample-approved image PPTX with speaker notes"},
     "baoyu-slide-deck": {"skills": ["baoyu-slide-deck"], "role": "prompted raster slide deck"},
     "ppt-image-first": {"skills": ["ppt-image-first"], "role": "preview-first image deck"},
     "ian-handdrawn-ppt": {"skills": ["ian-handdrawn-ppt"], "role": "handdrawn raster pages"},
@@ -100,6 +101,10 @@ def _find_provider(provider: str, roots: list[Path]) -> dict[str, Any]:
             candidate = root / name
             if (candidate / "SKILL.md").is_file():
                 hits.append(str(candidate))
+    if provider == "codex-ppt":
+        required = ("prepare_slide_prompts.py", "record_slide_dispatch.py", "record_slide_result.py",
+                    "record_slide_blocker.py", "slide_run_state.py", "slide_job_status.py", "assemble_ppt.py")
+        hits = [p for p in hits if all((Path(p) / "scripts" / script).is_file() for script in required)]
     return {"provider": provider, "available": bool(hits), "paths": hits, "role": meta["role"]}
 
 
@@ -412,13 +417,47 @@ def _diagram_clarification(
     }
 
 
+def _needs_native_objects(intent: str) -> bool:
+    # Limit negation to the named objects, not the rest of a compound request.
+    objects = r"(?:文字|文本|图表|图形|表格|形状|对象|元素|标题|正文)"
+    waiver = rf"(?:不需要|无需|不用|不要求|不必|不)\s*(?:{objects}(?:[、和与及]{objects})*)?"
+    edit = r"\s*(?:原生|单独|独立|分别|都)*(?:可以|可|能)?(?:编辑|修改|改)"
+    positive = re.sub(rf"(?:{waiver}|备注|讲稿){edit}|可编辑的?(?:备注|讲稿)", "", intent)
+    return _has(positive, "可编辑", "真文本", "原生对象", "单独编辑", "能编辑", "可以编辑",
+                "能改", "能修改", "可修改", "原生文字", "原生图表", "native")
+
+
+def _image_conflict(request: str, template: bool) -> dict[str, Any]:
+    native = "native-template-fill" if template else "native-create"
+    return {
+        "request": request, "route": "clarification-required", "status": "needs-user-choice",
+        "reason": "整页图片不能同时保留原生文字、图表或模板占位符。",
+        "primary_provider": None, "primary_candidates": [], "collaborators": [],
+        "collaborator_candidates": [], "provider_status": {}, "assumptions": {"editable_default": True},
+        "clarification": {
+            "kind": "image-editability", "recommended_choice": "native",
+            "questions": [{"id": "output_contract", "question": "需要哪种交付方式？", "choices": [
+                {"id": "native", "label": "原生可编辑", "route": native, "description": "保留原生对象，不整页生图。"},
+                {"id": "image", "label": "图片版", "route": "image-first-visual", "description": "整页图片，备注可编辑。"},
+            ]}],
+            "resume_prompt": "保留原主题，去掉冲突要求后重试：原生可编辑，或接受整页图片。",
+        },
+    }
+
+
 def choose_route(request: str, extra_roots: list[str] | None = None) -> dict[str, Any]:
     original = request.strip()
     text = re.sub(r"\s+", " ", original.lower())
     roots = _skill_roots(extra_roots)
     availability = {name: _find_provider(name, roots) for name in PROVIDERS}
 
-    explicit = _explicit_provider(text)
+    # A repository URL is source material, not a request to invoke its provider.
+    intent = re.sub(r"https?://[^\s，。；]+", "", text)
+    codex_name = r"(?<![a-z0-9_-])codex-ppt(?:-skill)?(?![a-z0-9_-])"
+    excluded = bool(re.search(r"(?:不|不要|别|禁止|无需)\s*(?:使|采|调)?用\s*\$?" + codex_name, intent)
+                    or re.search(r"(?:禁用|排除|不要)\s*\$?" + codex_name, intent))
+    named = not excluded and bool(re.search(codex_name, intent))
+    explicit = _explicit_provider(intent)
     selected_choice = _explicit_diagram_choice(text)
     selected_style = _explicit_slide_style(text)
     if selected_style is None and selected_choice == "bento":
@@ -433,6 +472,8 @@ def choose_route(request: str, extra_roots: list[str] | None = None) -> dict[str
         "模板套用",
         "套用模板",
         "套公司模板",
+        "套用公司模板",
+        "套用公司ppt模板",
         "填入模板",
         "填充模板",
         "保留排版",
@@ -457,7 +498,15 @@ def choose_route(request: str, extra_roots: list[str] | None = None) -> dict[str
         "模板风格",
     )
     has_evidence = _has(text, "scr", "证据链", "战略", "经营分析", "生产运营", "安全生产", "制造", "数据密集", "咨询风")
-    has_image_first = _has(text, "图片版", "图片型", "视觉冲击", "手绘", "image-first", "生图幻灯片", "图片ppt")
+    no_image = bool(re.search(r"(?:不要|不用|不接受|不做|拒绝)\s*(?:整页(?:生图|图片)|图片[版型])", intent))
+    raster = not no_image and _has(intent, "图片版", "图片型", "整页生图", "整页图片", "生图幻灯片", "图片ppt")
+    needs_native = _needs_native_objects(intent)
+    reconstruct = _has(intent, "再重建", "可编辑重建", "再转可编辑", "再转成可编辑")
+    image_input = has_image and (has_editable or needs_native) and not reconstruct and (
+        bool(re.search(r"(?:图片|截图|海报|image|png|jpg).*(?:转|还原|逆向)", intent))
+        or bool(re.search(r"图片[版型]?\s*pptx?.*(?:做成|改成|变成)", intent)) and needs_native
+    )
+    has_image_first = not no_image and (raster or _has(intent, "视觉冲击", "手绘", "image-first"))
     has_bento = _has(
         text,
         "bento",
@@ -471,8 +520,25 @@ def choose_route(request: str, extra_roots: list[str] | None = None) -> dict[str
     )
     has_visual_asset = _has(text, "配图", "封面图", "章节图", "概念图", "背景图", "图片提示词", "安全区")
     has_motion = _has(text, "动画html", "动画网页", "录屏", "动态流程", "motion", "动画演示")
-    has_presenter = _has(text, "演讲者视图", "讲稿备注", "杂志风", "swiss", "发布会", "演讲")
+    wants_notes = _has(intent, "讲稿", "备注", "speaker notes")
+    enhance_notes = wants_notes and bool(re.search(r"(?:已有|现有|原来|旧|这份).*?pptx?.*(?:加|补|写入|插入|更新|修改)", intent))
+    has_presenter = _has(text, "演讲者视图", "杂志风", "swiss", "发布会") or (
+        _has(text, "讲稿备注", "演讲") and (has_html or not wants_notes)
+    )
     wants_hybrid = _has(text, "先用 open-slide", "先用open-slide", "再用 baoyu", "再用baoyu", "html再", "html ->", "html到图片")
+    wants_hybrid |= (named or raster) and _has(intent, "html", "open-slide", "ppt-as-code") and _has(intent, "再", "终版", "先做", "先用", "->")
+    codex_hybrid = wants_hybrid and (named or (
+        raster and explicit in {None, "open-slide", "PPT-as-code"} and not excluded and "baoyu" not in intent
+    ))
+    codex_auto = raster and not (excluded or explicit or template_apply or image_input or selected_choice
+                                or selected_style or _has(intent, "手绘", "baoyu"))
+    conflicting_template = template_apply and not enhance_notes and (named or (raster and not image_input))
+    if (named and (no_image or enhance_notes)) or conflicting_template or (
+        (named or codex_auto or codex_hybrid) and needs_native and not reconstruct
+    ):
+        return _image_conflict(original, template_apply)
+    if named:
+        explicit = "codex-ppt"
     has_diagram = _has(text, *DIAGRAM_TERMS)
     has_url_or_article = bool(re.search(r"https?://\S+", text)) or _has(
         text,
@@ -582,7 +648,7 @@ def choose_route(request: str, extra_roots: list[str] | None = None) -> dict[str
 
     style_clarification = _onepage_style_clarification(
         text,
-        is_onepage_visual=is_onepage_visual,
+        is_onepage_visual=is_onepage_visual and not (raster or enhance_notes),
         selected_style=selected_style,
         selected_diagram_choice=selected_choice,
         explicit_provider=explicit,
@@ -614,7 +680,24 @@ def choose_route(request: str, extra_roots: list[str] | None = None) -> dict[str
             "status": style_clarification["status"],
         }
 
-    if selected_style in STYLE_PROFILES:
+    if enhance_notes and not image_input:
+        route = "native-enhance"
+        candidates = ["ppt-master"]
+        collaborators = []
+        reason = "在现有 PPT 副本上写入备注，保留页面对象，不重新生图。"
+    elif codex_hybrid:
+        route = "hybrid-html-to-visual"
+        candidates = ["open-slide", "PPT-as-code", "dashiai-ppt", "gaiduo-ppt"]
+        if "ppt-as-code" in intent:
+            candidates[0:2] = ["PPT-as-code", "open-slide"]
+        collaborators = ["codex-ppt"] if named else ["codex-ppt", "baoyu-slide-deck", "ppt-image-first"]
+        reason = "HTML 保留为迭代源，确认内容后另做图片终版，不以截图替代。"
+    elif named or codex_auto:
+        route = "image-first-visual"
+        candidates = ["codex-ppt"] if named else ["codex-ppt", "baoyu-slide-deck", "ppt-image-first", "ian-handdrawn-ppt"]
+        collaborators = ["GordenImage2PPTX", "bggg-creator-image2ppt"] if reconstruct else []
+        reason = "图片版交付须确认整页图片、样页和生图方式；原生重建是独立步骤。"
+    elif selected_style in STYLE_PROFILES:
         style_profile = STYLE_PROFILES[selected_style]
         route = style_profile["route"]
         candidates = style_profile["providers"]
@@ -680,7 +763,7 @@ def choose_route(request: str, extra_roots: list[str] | None = None) -> dict[str
         candidates = ["qiaomu-ppt", "ppt-master", "cyber-ppt"]
         collaborators = []
         reason = "用户明确指定 Qiaomu PPT 路线，优先保留来源台账和可编辑结构。"
-    elif explicit == "GordenImage2PPTX" or (has_image and has_editable and _has(text, "转", "还原", "逆向", "图片ppt")):
+    elif explicit == "GordenImage2PPTX" or image_input:
         route = "image-to-editable"
         candidates = ["GordenImage2PPTX", "bggg-creator-image2ppt", "ppt-master"]
         collaborators = ["ppt-master"]
@@ -765,9 +848,31 @@ def choose_route(request: str, extra_roots: list[str] | None = None) -> dict[str
         },
         "status": "available" if chosen and availability.get(chosen, {}).get("available") else "fallback-or-unavailable",
     }
-    if selected_style in STYLE_PROFILES:
+    if route == "hybrid-html-to-visual" and codex_hybrid:
+        result["visual_provider"] = _first_available(collaborators, availability)
+        if not availability[result["visual_provider"]]["available"]:
+            result["visual_provider"] = None
+            result["status"] = "fallback-or-unavailable"
+    if named and not availability["codex-ppt"]["available"]:
+        result["status"] = "fallback-or-unavailable"
+        result["reason"] = "指定的 codex-ppt 未安装或脚本不完整，停止图片阶段，不自动替换。"
+        result["primary_provider" if not codex_hybrid else "visual_provider"] = None
+    if route == "image-first-visual" and result["status"] != "available":
+        result["primary_provider"] = None
+    uses_codex = "codex-ppt" in (result["primary_provider"], result.get("visual_provider"))
+    if wants_notes or uses_codex:
+        result["speaker_notes"] = {"source": "speech.md", "verify_pptx": "scripts/image_deck.py notes"}
+    if uses_codex:
+        result["image_workflow"] = {
+            "provider": "codex-ppt", "output": "image-backed", "reconstruct_separately": reconstruct,
+            "gates": ["outline", "style", "backend", "sample", "jobs", "notes", "assembly", "readback"],
+            "guide": "references/image-workflow.md", "validator": "scripts/image_deck.py",
+            "backend_verified": False,
+        }
+        result["assumptions"]["editable_default"] = False
+    elif selected_style in STYLE_PROFILES and not named:
         result["style"] = {"id": selected_style, **STYLE_PROFILES[selected_style]}
-    elif is_onepage_visual and (bypass_diagram_gate or explicit):
+    elif is_onepage_visual and (bypass_diagram_gate or explicit) and not (named or raster):
         recommended = _recommended_slide_style(text)
         result["style"] = {"id": recommended, **STYLE_PROFILES[recommended]}
         result["design_reference_policy"] = STYLE_REFERENCE_POLICY
@@ -788,6 +893,10 @@ def main() -> None:
     else:
         print(f"route={result['route']}")
         print(f"primary={result['primary_provider']}")
+        if "visual_provider" in result:
+            print(f"visual={result['visual_provider']}")
+        if "image_workflow" in result:
+            print("image-backed: references/image-workflow.md (backend not verified)")
         print(f"status={result['status']}")
         print(f"reason={result['reason']}")
         if result.get("status") == "needs-user-choice":

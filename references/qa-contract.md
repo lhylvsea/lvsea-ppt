@@ -38,6 +38,9 @@ Every formal run should leave a compact record of:
 
 ## Image-first checks
 
+- For `codex-ppt` follow [the sample and state checks](image-workflow.md) before assembly and again with the PPTX. Verify the exact confirmed backend, one accepted sample, recorded pages, notes, and rendered text. Record blocked slide IDs rather than substituting screenshots.
+- When speaker notes are requested on native decks, compare ordered `speech.md` sections to the actual PPTX notes independently of the image workflow.
+
 - Prompt files and image-generation manifest exist before generation.
 - Each page image is independently present, has the intended ratio, and is visually reviewed.
 - Text baked into images is not silently patched with code; regenerate or use an editable text layer.

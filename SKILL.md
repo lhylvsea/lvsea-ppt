@@ -1,9 +1,9 @@
 ---
 name: lvsea-ppt
-description: "中文优先的 PPT 总调度 Skill：根据内容来源、受众、编辑性、交付格式和视觉风险，在原生可编辑 PPTX、SVG/HTML 到 PPTX、浏览器 HTML PPT、图片型 PPT、手绘技术页、Bento 单页、动画演示和配图资产路线之间选择合适的执行器；网页/URL 默认只作为来源材料，不自动路由 Bento；一页 PPT 未指定版式时先给出推荐风格与可选路线。Use when the user asks to 做PPT、制作演示文稿、生成可编辑PPTX、网页内容转PPT、图片转PPTX、HTML转PPTX、SVG转PPTX、先做HTML再导出PPTX、做图片版PPT、Bento单页、PPT配图、流程图、行程图、路线图、架构图、关系图、示意图或统一派发多个PPT Skill。"
+description: "中文优先的 PPT 总调度 Skill：根据内容来源、受众、编辑性、交付格式和视觉风险，在原生可编辑 PPTX、SVG/HTML 到 PPTX、浏览器 HTML PPT、图片型 PPT、手绘技术页、Bento 单页、动画演示和配图资产路线之间选择合适的执行器；网页/URL 默认只作为来源材料，不自动路由 Bento；一页 PPT 未指定版式时先给出推荐风格与可选路线。Use when the user asks to 做PPT、制作演示文稿、生成可编辑PPTX、网页内容转PPT、图片转PPTX、HTML转PPTX、SVG转PPTX、先做HTML再导出PPTX、做图片版PPT、用 codex-ppt 制作整页图片和逐页讲稿、Bento单页、PPT配图、流程图、行程图、路线图、架构图、关系图、示意图或统一派发多个PPT Skill。"
 metadata:
   author: "海洋哥 / lhylvsea"
-  version: "0.1.3"
+  version: "0.2.0"
   archetype: "vertical-presentation-router"
 ---
 
@@ -55,7 +55,7 @@ metadata:
 | `html-presenter` | 演讲、发布会、杂志风、Swiss、WebGL、讲稿与演讲者视图 | `$guizang-ppt-skill` / `$PPT-as-code` | 单文件或静态 HTML、演讲备注、交互核查 |
 | `clarification-required` | URL/文章做一页 PPT 但未指定构图路线 | 暂不选 provider | 生成前推荐风格、四项风格选择、恢复提示 |
 | `bento-onepage` | 用户明确要求 Bento、信息卡片或卡片矩阵 | `$bentohttp-ppt` / `$qiaomu-bento-ppt` | 可编辑离线 Bento HTML、内容计划、QA |
-| `image-first-visual` | 视觉冲击、图片版 PPT、手绘页、分享型图片 deck | `$baoyu-slide-deck` / `$ppt-image-first` / `$ian-handdrawn-ppt` | PNG 图组、图片型 PPTX/PDF、提示词与预览 |
+| `image-first-visual` | 图片版 PPT、手绘页、分享型图片 deck | `$codex-ppt` / `$baoyu-slide-deck` / `$ppt-image-first` / `$ian-handdrawn-ppt` | PNG、图片型 PPTX、提示词与备注 |
 | `image-to-editable` | 图片、截图、海报、图片 PPT 转可编辑 PPTX | `$GordenImage2PPTX` / `$bggg-creator-image2ppt` | 分层 manifest、可编辑 PPTX、逐页预览 |
 | `structured-import` | HTML/SVG/网页设计稿转 PPTX，保留结构和文本编辑性 | `$ppt-master` SVG-first；`$bggg-creator-image2ppt` | SVG/manifest、PPTX、降级说明、QA |
 | `hybrid-html-to-visual` | 先用 open-slide/PPT-as-code 迭代，再用 baoyu/图片路线做视觉终版 | HTML 路由主导，图片路线协作 | HTML 源、视觉终版、可选可编辑重建 |
@@ -72,32 +72,18 @@ metadata:
 - “参考 PPT-Design/DesignPPT.md/公司模板”表示借鉴构图、色系和组件，不等于 `native-template-fill`；只有明确套用、填充、保留原版式或只改文字时才填充现有 PPTX。
 - 生成前必须读取本机 `PPT-Design/DesignPPT.md`，再按内容关系选择逻辑图、时间轴、主视觉、流程或其他构图；不得因为输入是 URL 就固定使用仪表盘加卡片矩阵。
 
-风格菜单的实际路由如下：
-
-| 风格 | 适用内容 | 路线 |
-| --- | --- | --- |
-| `design-reference-native` 模板构图参考版（推荐） | 正式汇报、政策、制造、安全、经营和一般文章 | `native-create`；`ppt-master` / `qiaomu-ppt` |
-| `editorial-photo` 图文叙事版 | 新闻、人物、现场和需要保留原文照片的材料 | `native-create`；原生图片与文字混排 |
-| `timeline-policy` 时间轴演进版 | 年份、阶段、历程、政策演进和行动路径 | `native-create`；时间轴/阶段带为主骨架 |
-| `bento-info` Bento 信息卡片版 | 明确要求 Bento、信息卡片或 HTML 单页 | `bento-onepage`；`bentohttp-ppt` / `qiaomu-bento-ppt` |
+四项版式的适用内容与路线见 `references/route-playbook.md` 第 2.2 节。
 
 ### 图形请求的歧义闸门
 
-当请求只说“做一张流程图/行程图/关系图/示意图”，但没有说明图的用途、阅读对象、视觉风格、交付格式或编辑边界时，先发出选择题，不直接生成。机器路由器返回 `status=needs-user-choice`，并提供两个问题：
-
-1. 语义范围：旅行/日程路线、工艺/业务流程、系统/技术架构、战略/项目路线或其他。
-2. 表现路线：
-   - `technical-native`：中文技术解释图，原生文字/形状/箭头，优先可编辑 PPTX；`ppt-master`、`cyber-ppt`、`qiaomu-ppt`。
-   - `handdrawn`：手绘线稿、知识卡、草图感；`ian-handdrawn-ppt`、`ppt-image-first`。
-   - `illustrated`：文字配图、插画、场景化信息图；`baoyu-slide-deck`、`ppt-image-first`。
-   - `editable-vector`：原生可编辑矢量图或局部 SVG；`ppt-master`、`bggg-creator-image2ppt`、`qiaomu-ppt`。
-   - `interactive-web`：HTML、动画、演讲者视图、浏览器交互；`open-slide`、`PPT-as-code`、`guizang-ppt-skill`。
-   - `bento`：高密度一页信息图；`bentohttp-ppt`、`qiaomu-bento-ppt`。
-   - `evidence-consulting`：SCR、战略、经营、安全或制造证据链图；`cyber-ppt`、`ppt-master`。
-
-用户可回复“中文技术解释图 + 可编辑PPTX”或“手绘式 + 图片型PPT”。出现手绘、技术解释、文字配图、可编辑 PPTX、HTML/动画、Bento、SCR/证据链或明确 provider 后不再重复提问。默认推荐 `technical-native`，便于保留事实、关系和后续编辑能力。
+含义不清时按 `clarification.questions` 询问语义范围和表现路线，提供 `references/route-playbook.md` 第 2.1 节的七项选择。默认推荐中文技术解释图；已指定风格、交付格式或执行器后不重复提问。
 
 ## 4. 关键混合路线
+
+### 图片版与讲稿
+
+- 只在点名 `codex-ppt` 或明确选择整页图片时使用它。出现 `image_workflow` 时，先读 `references/image-workflow.md` 和对应执行器的 `SKILL.md`。先确认图片边界、大纲、风格、生图方式与样页，再按页记录和验收。发现文件不等于生图可用。点名但缺失时停止该阶段，不擅自换工具。
+- `image-editability` 表示原生对象和整页图片冲突，先让用户选；只有明确要求另出重建版才分两步。附讲稿不改变主格式。复用或保存个人风格、写入或核对逐页备注时，也读取上述指南的对应段落。
 
 ### HTML 先行，再视觉终版
 
@@ -105,7 +91,7 @@ metadata:
 
 1. 用 `$open-slide` 或 `$PPT-as-code` 建立内容、页序、导航、备注和可持续修改的 HTML 源。
 2. 每次修改只改唯一源文件或 `deck_model`，不要直接改派生截图。
-3. 锁定 `slide_plan`、内容事实、风格契约和每页 thesis 后，再由 `$baoyu-slide-deck` 或 `$ppt-image-first` 生成图片终版。
+3. 锁定 `slide_plan`、内容事实、风格和各页结论，按 `visual_provider` 或原定图片执行器另做终版。
 4. 图片终版与 HTML 是两种交付物，不声称像素级同源；若还要可编辑 PPTX，继续走 `$GordenImage2PPTX` 或 `$bggg-creator-image2ppt`，把文字提取为真文本，并明确复杂视觉仍是图片层。
 5. 分别验收 HTML 交互、图片视觉和最终 PPTX 结构；图片生成失败时不能用 HTML 截图冒充真实生图证据。
 
@@ -133,31 +119,23 @@ metadata:
 
 - 首选 Skill 未发现：检查 `.codex/skills`、`.agents/skills`、环境变量指定的技能根；选择声明过的候选，不静默编造工具。
 - 只有 HTML 运行时而用户要 PPTX：完成 HTML 预览后转可用 PPTX exporter；没有真实 exporter 就交付 HTML 并明确阻塞，不把截图改名为 PPTX。
-- 只有图片生成能力而用户要可编辑 PPTX：交付图片型 PPTX并继续图片转可编辑路线；图片层与文字层的编辑性必须写入报告。
+- 只有图片能力时不能替代可编辑 PPTX；先确认是否另做重建版，说明编辑边界。
 - 真实来源图片抓取失败：保留来源链接和失败原因，不能用生成图替代事实图片。
 - 浏览器或 PowerPoint 无法打开：保留静态校验、文件和日志，标记 `visual_review: skipped`，不猜测通过。
 
 ## 7. 中文调用示例
 
-- `用 $lvsea-ppt 把这个网页链接做成一页可编辑 PPTX，保留原文图片。` 首轮应先给出推荐的“模板构图参考版”和其他三项风格，不得直接路由 Bento。
-- `用 $lvsea-ppt 把这篇文章做成一页 PPT，采用图文叙事版，参考 PPT-Design 下的模板构图但不要直接套模板。` 直接进入 `native-create`，并保留真实图片和原生文字。
-- `用 $lvsea-ppt 把这篇文章做成一页 Bento 信息图。` 仅在明确选择 Bento 后进入 `bento-onepage`。
-- `用 $lvsea-ppt 把这篇网页文章做成一页 PPT，你来定风格。` 跳过偏好闸门，采用推荐的“模板构图参考版”，并在假设中写明这一选择。
-- `用 $lvsea-ppt 把生产运营月报做成高密度、可编辑 PPTX，按海洋哥偏好的稳重红白风格，保留数据和证据并逐页渲染检查。`
-- `用 $lvsea-ppt 先用 open-slide 做 HTML 草稿，浏览器里持续改到满意，再用 baoyu-slide-deck 做视觉终版，最后给我 HTML、图片型 PPTX 和可编辑重建版。`
-- `用 $lvsea-ppt 把这组 PPT 截图转成可编辑 PPTX，文字尽量是真文本，复杂背景作为图片组件，并输出逐页 QA。`
-- `用 $lvsea-ppt 把这个 SVG/HTML 设计稿转成可编辑 PPTX，先判断哪些节点能转原生对象，不能转的局部保留为 SVG，不要整页截图。`
-- `用 $lvsea-ppt 把这篇公众号文章做成一页高密度 Bento HTML，保留来源图片并检查 12 pt 级别可读性。`
-- `用 $lvsea-ppt 做一张流程图。`
-  - 首轮应先列出“中文技术解释图 / 手绘式 / 文字配图 / 原生可编辑矢量图 / HTML 动画 / Bento / 咨询证据链”等选项，不应直接猜风格。
-- `用 $lvsea-ppt 做一张手绘式中文技术流程图，输出图片型 PPTX，后续再考虑可编辑重建。`
+- `用 $lvsea-ppt 把网页文章做成一页 PPT。` 未指定版式先选择，URL 不触发 Bento。
+- `用 $lvsea-ppt 制作经营分析可编辑 PPTX，附逐页讲稿。`
+- `用 $lvsea-ppt 先做 HTML，再用 codex-ppt 做图片终版。`
+- `用 $lvsea-ppt 把这组截图重建成可编辑 PPTX。`
+
+更多场景及验收见 `USAGE.zh-CN.md` 和 `references/route-playbook.md`。
 
 ## 8. 注意事项、限制与能力边界
 
-- URL、文章、公众号和网页不是版式名称；来源形态不会自动触发 Bento。
-- `PPT-Design/DesignPPT.md` 是视觉上位准则，参考模板用于提取构图能力；模板参考、模板填充和 Bento 信息卡片是三种不同契约。
-- 本 Skill 是路由与质量总线，不替代每个专业执行器，也不会凭空安装上游工具、创建 MCP 会话、生成外部凭据或保证图片模型可用。
+- 不自动安装执行器、配置凭据或调用收费服务。确认成本与素材外传授权。
 - 上游 Skill 的许可证、模板授权、专有导出器、非商业限制和第三方素材要求继续有效；只抽取方法、路由和质量规则，不把上游源码、模板、图片、商标或私人资料打包进本仓库。
 - “HTML 可编辑”不等于“PPTX 原生可编辑”；“PPTX 文件存在”不等于“能打开、可回读或视觉通过”。
-- 复杂视觉越接近原图，通常越依赖图片组件；编辑性越高，通常越需要接受局部视觉差异。每次交付要把这个取舍写清楚。
+- 交付时写清视觉还原与原生编辑性的取舍。
 - 静态触发评测、路由器、结构检查和本地报告不能证明所有 provider 已实跑；未调用的执行器必须标记为未调用。

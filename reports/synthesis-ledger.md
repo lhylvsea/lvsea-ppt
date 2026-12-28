@@ -13,6 +13,8 @@
 
 ## Adapt
 
+- v0.2.0: reuse the separately installed codex-ppt's style library, sample and state files, image assembly and notes. Validate the handoff without importing its code or storing user styles. Reject silent model changes, automatic external API calls and image-only substitutions for editable slides.
+
 - Adapt `ppt-master`'s route ownership and native/template/SVG boundaries into a provider-neutral router.
 - Adapt `qiaomu-ppt`'s source manifest, source cards, visual asset plan and multi-format delivery into a cross-provider contract.
 - Adapt `CyberPPT`'s evidence/SCR/strict QA for high-risk decks without forcing every lightweight deck through the heaviest gate.

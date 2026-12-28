@@ -2,12 +2,16 @@
   "recommended_threshold": 0.33,
   "description_required_concepts": ["skill", "source_material", "authoring_action"],
   "positive_concepts": {
-    "skill": ["PPTX", "PowerPoint", "网页PPT", "Bento", "HTML", "SVG", "open-slide", "baoyu"],
+    "skill": ["PPTX", "PowerPoint", "网页PPT", "Bento", "HTML", "SVG", "open-slide", "baoyu", "codex-ppt", "图片版"],
     "source_material": ["产品介绍", "模板", "安全生产", "截图", "设计稿", "HTML", "SVG", "公众号", "战略报告", "Swiss", "封面", "章节页", "动画", "流程演示"],
     "authoring_action": ["做", "制作", "生成", "转成", "用", "做成", "调整", "填入", "输出", "创建"]
   },
   "negative_patterns": ["只解释", "翻译", "只给我", "只查看", "不要创建", "不要生成", "不要修改", "不要转换"],
   "should_trigger": [
+    {"text": "用 codex-ppt 把产品介绍做成图片版 PPTX，附逐页讲稿", "family": "image_first", "min_concept_matches": 3},
+    {"text": "把公众号文章转成图片版 PPTX", "family": "image_first", "min_concept_matches": 3},
+    {"text": "先做 HTML，再用 codex-ppt 做图片终版", "family": "hybrid_html_visual", "min_concept_matches": 2},
+    {"text": "把产品介绍做成可编辑 PPTX，附演讲稿", "family": "native_create", "min_concept_matches": 3},
     {"text": "把这份产品介绍做成高密度、可编辑的PPTX", "family": "native_create", "min_concept_matches": 2},
     {"text": "用公司现有PPT模板填入新的安全生产内容，保留排版", "family": "native_template_fill", "min_concept_matches": 2},
     {"text": "把这组PPT截图转成可编辑PPTX，文字要能继续修改", "family": "image_to_editable", "min_concept_matches": 2},
@@ -35,6 +39,7 @@
     {"text": "只审阅这份PPTX的许可证，不要生成或修改演示文稿", "family": "license_only", "expected_trigger": false}
   ],
   "should_clarify": [
+    {"text": "用 codex-ppt 做课件，图表必须原生可编辑", "family": "image_editability"},
     {"text": "帮我做一张流程图", "family": "diagram_ambiguous"},
     {"text": "帮我做一个行程图", "family": "diagram_semantic_ambiguous"},
     {"text": "做一个关系图", "family": "diagram_ambiguous"},

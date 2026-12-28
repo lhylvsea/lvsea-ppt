@@ -21,6 +21,7 @@ def main() -> int:
         "native_create": "native-create",
         "native_template_fill": "native-template-fill",
         "image_to_editable": "image-to-editable",
+        "image_first": "image-first-visual",
         "structured_import": "structured-import",
         "hybrid_html_visual": "hybrid-html-to-visual",
         "bento_onepage": "bento-onepage",
@@ -51,6 +52,8 @@ def main() -> int:
             failures.append(f"clarify: {case['text']} returned no questions")
         elif case.get("family") == "onepage_style_ambiguous" and result.get("clarification", {}).get("kind") != "onepage-style":
             failures.append(f"style-gate: {case['text']} returned {result.get('clarification', {}).get('kind')}")
+        elif case.get("family") == "image_editability" and result["clarification"].get("kind") != "image-editability":
+            failures.append(f"editability: {case['text']} returned wrong question")
     if failures:
         print(json.dumps({"status": "FAIL", "checked": checked, "failures": failures}, ensure_ascii=False, indent=2))
         return 1

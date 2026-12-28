@@ -1,99 +1,109 @@
 {
   "ok": true,
   "status": "pass",
-  "reason": "root SKILL.md is 13993 bytes within production budget",
+  "reason": "root SKILL.md is 13682 bytes within production budget",
   "tier": "production",
-  "root_skill_bytes": 13993,
+  "root_skill_bytes": 13682,
   "root_budget_bytes": {
     "root_warn": 14000,
     "root_block": 20000
   },
   "resource_bytes": {
-    "references": 18873,
-    "scripts": 27741,
-    "evals": 3340,
-    "reports": 25810
+    "references": 27732,
+    "scripts": 55690,
+    "evals": 4253,
+    "reports": 28706
   },
-  "total_measured_bytes": 89757,
+  "total_measured_bytes": 130063,
   "files": [
     {
+      "path": "references/image-workflow.md",
+      "bytes": 4580,
+      "on_demand": true
+    },
+    {
       "path": "references/license-boundaries.md",
-      "bytes": 1307,
+      "bytes": 1324,
       "on_demand": true
     },
     {
       "path": "references/provider-matrix.md",
-      "bytes": 5731,
+      "bytes": 6112,
       "on_demand": true
     },
     {
       "path": "references/qa-contract.md",
-      "bytes": 2802,
+      "bytes": 3289,
       "on_demand": true
     },
     {
       "path": "references/route-playbook.md",
-      "bytes": 7080,
+      "bytes": 9680,
       "on_demand": true
     },
     {
       "path": "references/source-to-output.md",
-      "bytes": 1953,
+      "bytes": 2747,
       "on_demand": true
     },
     {
+      "path": "scripts/image_deck.py",
+      "bytes": 8294,
+      "on_demand": false
+    },
+    {
       "path": "scripts/route_request.py",
-      "bytes": 25268,
+      "bytes": 44367,
       "on_demand": false
     },
     {
       "path": "scripts/validate_route.py",
-      "bytes": 2473,
+      "bytes": 3029,
       "on_demand": false
     },
     {
       "path": "evals/trigger_cases.json",
-      "bytes": 3340,
+      "bytes": 4253,
       "on_demand": false
     },
     {
       "path": "reports/context-budget.json",
-      "bytes": 2248,
+      "bytes": 2461,
       "on_demand": true
     },
     {
       "path": "reports/creation-handoff.md",
-      "bytes": 2331,
+      "bytes": 2310,
       "on_demand": true
     },
     {
       "path": "reports/output-evidence.json",
-      "bytes": 533,
+      "bytes": 545,
       "on_demand": true
     },
     {
       "path": "reports/output-quality-scorecard.md",
-      "bytes": 1550,
+      "bytes": 1553,
       "on_demand": true
     },
     {
       "path": "reports/prior-art-research.md",
-      "bytes": 2755,
+      "bytes": 3087,
       "on_demand": true
     },
     {
       "path": "reports/skill-ir.json",
-      "bytes": 5767,
+      "bytes": 6167,
       "on_demand": true
     },
     {
       "path": "reports/synthesis-ledger.md",
-      "bytes": 2704,
+      "bytes": 3043,
       "on_demand": true
     },
     {
       "path": "reports/trigger-eval.json",
-      "bytes": 7922,
+      "bytes": 9540,
       "on_demand": true
     }
   ],

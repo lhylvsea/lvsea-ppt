@@ -28,7 +28,8 @@ Do not ask the user to choose a route when the signals already resolve it. Ask o
 | `open-slide/React/HTML先行/浏览器持续改` | `html-first-iterate` | `open-slide`, `PPT-as-code` | `dashiai-ppt` |
 | `杂志/Swiss/WebGL/演讲者视图/发布会` | `html-presenter` | `guizang-ppt-skill`, `PPT-as-code` | `open-slide` |
 | explicit `Bento`/`信息卡片`/`卡片矩阵` | `bento-onepage` | `bentohttp-ppt`, `qiaomu-bento-ppt` | `ppt-master` for multi-page PPTX |
-| `图片版/视觉震撼/手绘/baoyu/图片PPT` | `image-first-visual` | `baoyu-slide-deck`, `ppt-image-first`, `ian-handdrawn-ppt` | `GordenImage2PPTX` if editable |
+| `codex-ppt` / explicit image-backed deck | `image-first-visual` | `codex-ppt` | Require [image workflow](image-workflow.md); no silent replacement of a named tool |
+| hand-drawn / named illustration provider / visual exploration | `image-first-visual` | `ian-handdrawn-ppt`, `baoyu-slide-deck`, `ppt-image-first` | reconstruction only as a separate deliverable |
 | `先HTML再图片终版/open-slide + baoyu` | `hybrid-html-to-visual` | HTML provider | image provider, then optional reconstruction |
 | `封面图/章节图/概念图/PPT配图` without deck | `visual-asset` | `ppt-design-prompt` | `imagegen` |
 | `动画HTML/录屏/动态流程` | `motion-html` | `AI_Animation`, `frontend-slides` | static HTML fallback |
@@ -83,6 +84,8 @@ overridden by visible time/phase signals or explicit news/people/story signals.
 in the route result.
 
 ## 3. Provider selection
+
+`image-editability` pauses contradictory image-only/native requests. Only continue after the output contract is resolved. A PPTX suffix is not a request to reconstruct a newly generated image deck. Image input for reconstruction is a different route. Do not infer image consent from a style, speaker notes or a link. For a hybrid deck, `primary_provider` owns HTML and `visual_provider` identifies the selected image provider when present. Check both before the corresponding phase. An available directory is not evidence of a running backend.
 
 For each route, select the first provider whose skill directory or explicitly documented command is actually discoverable. The router reports unavailable candidates rather than claiming they ran. An unavailable preferred provider may be replaced only by a declared fallback with the same output contract.
 
